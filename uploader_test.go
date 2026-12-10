@@ -9,8 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws/request"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	td "github.com/maxatome/go-testdeep/td"
 )
 
@@ -26,14 +25,10 @@ type clientMock struct {
 	objects     chan *s3.PutObjectInput
 }
 
-func (c *clientMock) PutObject(input *s3.PutObjectInput) (*s3.PutObjectOutput, error) {
+func (c *clientMock) PutObject(_ context.Context, input *s3.PutObjectInput, _ ...func(*s3.Options)) (*s3.PutObjectOutput, error) {
 	c.objects <- input
 	atomic.AddUint64(&c.objectCount, 1)
 	return nil, nil
-}
-
-func (c *clientMock) PutObjectWithContext(ctx context.Context, input *s3.PutObjectInput, options ...request.Option) (*s3.PutObjectOutput, error) {
-	return c.PutObject(input)
 }
 
 func (c *clientMock) getObjects() []*s3.PutObjectInput {

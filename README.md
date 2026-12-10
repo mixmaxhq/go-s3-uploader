@@ -14,19 +14,24 @@ import (
   "fmt"
   "time"
 
-  "github.com/aws/aws-sdk-go/aws/session"
-  "github.com/aws/aws-sdk-go/service/s3"
+  "context"
+
+  "github.com/aws/aws-sdk-go-v2/config"
+  "github.com/aws/aws-sdk-go-v2/service/s3"
   "github.com/google/uuid"
-  "github.com/mixmaxhq/go-s3-uploader"
+  uploader "github.com/mixmaxhq/go-s3-uploader/v2"
 )
 
 // Channel size is arbitrary.
 input := make(chan []byte, 64)
 
-sess := session.Must(session.NewSession())
+cfg, err := config.LoadDefaultConfig(context.Background())
+if err != nil {
+  panic(err)
+}
 
 errs := uploader.Upload(uploader.UploadOptions{
-  Client: s3.New(sess),
+  Client: s3.NewFromConfig(cfg),
   Bucket: "test-bucket",
 
   Delimiter: []byte("\n"), // default
