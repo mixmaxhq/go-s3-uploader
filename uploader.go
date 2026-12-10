@@ -9,10 +9,9 @@ import (
 	"io"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/awserr"
-	"github.com/aws/aws-sdk-go/aws/request"
-	"github.com/aws/aws-sdk-go/service/s3"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 )
 
 var (
@@ -25,8 +24,7 @@ var (
 // PutClient represents the subset of the S3 interface we use in the Uploader, which facilitates
 // test mocks.
 type PutClient interface {
-	PutObject(*s3.PutObjectInput) (*s3.PutObjectOutput, error)
-	PutObjectWithContext(context.Context, *s3.PutObjectInput, ...request.Option) (*s3.PutObjectOutput, error)
+	PutObject(context.Context, *s3.PutObjectInput, ...func(*s3.Options)) (*s3.PutObjectOutput, error)
 }
 
 // UploadOptions contains the configuration information for the Upload process, and exposes no
@@ -159,13 +157,13 @@ func (u UploadOptions) uploadObject(batch *Batch) {
 	}
 
 	if len(u.ObjectACL) > 0 {
-		putInput.ACL = aws.String(u.ObjectACL)
+		putInput.ACL = types.ObjectCannedACL(u.ObjectACL)
 	}
 
-	_, err = u.Client.PutObjectWithContext(ctx, &putInput)
+	_, err = u.Client.PutObject(ctx, &putInput)
 
-	if awsErr, ok := err.(awserr.Error); ok && awsErr.Code() == request.CanceledErrorCode {
-		u.emitError(fmt.Errorf("request canceled: %w", awsErr), uploadContext)
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		u.emitError(fmt.Errorf("request canceled: %w", err), uploadContext)
 		return
 	}
 

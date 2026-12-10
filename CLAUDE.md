@@ -3,7 +3,7 @@
 > A map, not a manual. Keep it ~1 screen; point to detail, don't inline it.
 
 ## What it is
-A Go library (`github.com/mixmaxhq/go-s3-uploader`) that batches byte-array blobs from a channel, joins them with a delimiter, gzip-compresses each batch, and uploads it as a single S3 object. Designed for high-throughput event/log pipelines where minimising S3 PUT count matters.
+A Go library (`github.com/mixmaxhq/go-s3-uploader/v2`) that batches byte-array blobs from a channel, joins them with a delimiter, gzip-compresses each batch, and uploads it as a single S3 object. Designed for high-throughput event/log pipelines where minimising S3 PUT count matters.
 
 ## serves
 role: shared Go library for concurrent, batched, compressed S3 uploads
@@ -15,7 +15,7 @@ referenced-by: [go-s3-collector]   # the only in-org importer (its S3 collector 
 - Tests           -> `uploader_test.go`, `fragment_reader_test.go`
 
 ## Conventions
-- Uses `aws-sdk-go` **v1** (`github.com/aws/aws-sdk-go`) — not v2; callers must supply a pre-configured `*s3.S3` or any `PutClient` interface.
+- Uses `aws-sdk-go-v2` since v2.0.0 (v1.x used the end-of-support SDK v1); callers supply a pre-configured `*s3.Client` or any `PutClient` interface.
 - Content-Type is hardcoded to `application/x-ndjson` + `Content-Encoding: gzip`; the library is opinionated toward NDJSON payloads.
 - `GetKey func(time.Time) string` is **required** — callers control the S3 key; omitting it returns an init error.
 - `BatchSizeBytes` is a soft limit: the uploader overshoots by at most one blob.
